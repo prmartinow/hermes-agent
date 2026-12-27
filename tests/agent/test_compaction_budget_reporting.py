@@ -743,7 +743,7 @@ def test_cached_endpoint_limit_drives_report_and_live_trigger(monkeypatch):
 
     url = "http://127.0.0.1:12345/v1"
     model = "synthetic-model"
-    key = model_metadata._endpoint_memo_key(url, "synthetic-key")
+    key = model_metadata.probe_memo_key(url, "synthetic-key")
     payload = {"data": [{"id": model, "context_window": 1_000_000, "max_output_tokens": 64_000}]}
     monkeypatch.setitem(model_metadata._endpoint_model_metadata_cache, key, model_metadata._parse_models_payload(payload))
     monkeypatch.setitem(model_metadata._endpoint_model_metadata_cache_time, key, time.time())
@@ -766,7 +766,7 @@ def test_cached_endpoint_limit_drives_report_and_live_trigger(monkeypatch):
     stale = ContextCompressor(model=model, provider="custom", base_url=url, api_key="synthetic-key",
                               config_context_length=1_000_000, quiet_mode=True)
     assert stale.get_budget_report()["output_reservation"] == 0
-    second_key = model_metadata._endpoint_memo_key(url, "other-key")
+    second_key = model_metadata.probe_memo_key(url, "other-key")
     second_payload = {"data": [{"id": model, "context_window": 1_000_000, "max_output_tokens": 8_000}]}
     monkeypatch.setitem(model_metadata._endpoint_model_metadata_cache, second_key,
                         model_metadata._parse_models_payload(second_payload))

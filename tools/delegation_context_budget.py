@@ -34,7 +34,7 @@ def calculate_task_inheritance_budget(
     Returns:
         (configured_ceiling, effective_budget, child_context_window, reserve)
     """
-    from tools.delegate_tool_config import _get_inherit_max_tokens
+    from agent.subagents.config import _get_inherit_max_tokens
 
     child_context_window = get_model_context_length(
         model=child_model or "",
@@ -68,7 +68,7 @@ def is_session_search_callable(child: Any) -> bool:
     if "tool_call" in valid_names:
         import model_tools
         from agent.tool_executor import _tool_search_scoped_names
-        from tools.delegate_tool_results import _CHILD_CONSTRUCTION_LOCK
+        from agent.subagents.results import _CHILD_CONSTRUCTION_LOCK
 
         with _CHILD_CONSTRUCTION_LOCK:
             saved = list(getattr(model_tools, "_last_resolved_tool_names", []))
@@ -139,7 +139,7 @@ def preflight_child_initial_request(
 
     images = list(getattr(child, "_delegate_images", None) or [])
     if images:
-        from tools.delegate_tool_child_run import _build_child_goal_message
+        from agent.subagents.child_run import _build_child_goal_message
         user_message = _build_child_goal_message(effective_goal, images, child)
     else:
         user_message = effective_goal

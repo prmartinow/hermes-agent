@@ -155,7 +155,7 @@ def test_read_file_registers_background_review_read_mark(tmp_path, monkeypatch):
     read SKILL.md via read_file and still get "content has not been loaded
     in this review turn" on the follow-up skill_manage patch (#61521).
     """
-    from tools.file_tools import read_file_tool
+    from tools.builtin.files.tool import read_file_tool
     from tools.skill_manager_guards import (
         _background_review_has_read,
         _reset_background_review_read_marks,
@@ -191,7 +191,7 @@ def test_read_file_registers_background_review_read_mark(tmp_path, monkeypatch):
 def test_read_file_outside_review_does_not_mark(tmp_path, monkeypatch):
     monkeypatch.setenv("TERMINAL_ENV", "local")
     """Foreground reads must not populate the review-fork read set."""
-    from tools.file_tools import read_file_tool
+    from tools.builtin.files.tool import read_file_tool
     from tools.skill_manager_guards import (
         _background_review_has_read,
         _reset_background_review_read_marks,

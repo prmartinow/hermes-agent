@@ -30,7 +30,7 @@ from openai.types.chat import ChatCompletion
 
 from agent.context_compressor import SUMMARY_PREFIX
 from run_agent import AIAgent
-from tools.delegate_tool import delegate_task
+from agent.subagents.spawn import delegate_task
 from tools.delegate_tool_tasks import _coerce_task_continue_from
 from tools.delegation_context import (
     ContextInheritanceError,
@@ -141,7 +141,7 @@ class TestTerminalStampingAndResultIdentity:
         assert stamp_child_terminal_state(child_mock, entry) is False
 
     def test_result_entries_expose_child_session_id(self):
-        from tools.delegate_tool_child_run import _build_result_entry, _fabricated_entry
+        from agent.subagents.child_run import _build_result_entry, _fabricated_entry
 
         child = MagicMock()
         child.session_id = "stable-child-id-999"

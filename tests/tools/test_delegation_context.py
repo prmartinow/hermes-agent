@@ -34,7 +34,8 @@ from agent.session_persistence import SessionPersistenceMixin
 from persistence_assembly import Persistence, open_persistence, profile_scope
 from tests.fixtures.storage_read import conversation
 from tests.fixtures.storage_seed import seed_session
-from tools.delegate_tool import DELEGATE_TASK_SCHEMA, delegate_task
+from tools.delegate_task_tool import DELEGATE_TASK_SCHEMA
+from agent.subagents.spawn import delegate_task
 from tools.delegate_tool_tasks import _coerce_task_inherit_context
 from tools.delegation_context import (
     BudgetExceededError,
@@ -96,8 +97,8 @@ def isolated_hermes_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     home = tmp_path / "hermes_home"
     home.mkdir(parents=True, exist_ok=True)
     monkeypatch.setenv("HERMES_HOME", str(home))
-    monkeypatch.setattr("tools.delegate_tool._get_max_spawn_depth", lambda: 2)
-    monkeypatch.setattr("tools.delegate_tool_config._get_max_spawn_depth", lambda: 2)
+    monkeypatch.setattr("agent.subagents.spawn._get_max_spawn_depth", lambda: 2)
+    monkeypatch.setattr("agent.subagents.config._get_max_spawn_depth", lambda: 2)
     db = open_persistence(profile_scope(home=home))
     seed_session(db, "parent-sess-001", "cli")
     agent = RealParentAgent(db, session_id="parent-sess-001", depth=1)
@@ -679,7 +680,7 @@ class TestRealRegistryIntegration:
         agent, _db = isolated_hermes_env
         agent._persist_session([{"role": "user", "content": "parent query"}])
 
-        with patch("tools.delegate_tool.build_delegation_context_snapshot", wraps=build_delegation_context_snapshot) as spy_snapshot, \
+        with patch("agent.subagents.spawn.build_delegation_context_snapshot", wraps=build_delegation_context_snapshot) as spy_snapshot, \
                 patch("run_agent.AIAgent.run_conversation", return_value={"final_response": "ok", "completed": True}):
             handler = registry.get_entry("delegate_task").handler
             handler(
@@ -697,7 +698,7 @@ class TestRealRegistryIntegration:
         # Empty conversation fails closed
         agent._session_messages = []
 
-        with patch("tools.delegate_tool._build_children") as spy_build:
+        with patch("agent.subagents.spawn._build_children") as spy_build:
             handler = registry.get_entry("delegate_task").handler
             res_str = handler({"tasks": [{"goal": "Goal with at least 10 chars", "inherit_context": True}]}, parent_agent=agent)
 

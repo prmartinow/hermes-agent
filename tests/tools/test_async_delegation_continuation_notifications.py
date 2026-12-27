@@ -12,8 +12,8 @@ import pytest
 from openai.types.chat import ChatCompletion
 
 from run_agent import AIAgent
-from tools import async_delegation as ad
-from tools.process_registry_notifications import (
+from agent.subagents import background as ad
+from agent.completion_notices.rendering import (
     format_continuation_metadata,
     format_process_notification,
 )
@@ -406,8 +406,8 @@ class TestProducerToFormatterPipeline:
             "continuation_available": True,
         }
 
-        with patch("tools.process_registry.process_registry") as mock_reg, \
-             patch("tools.async_delegation._persist_completion"):
+        with patch("terminal_backends.process_registry.process_registry") as mock_reg, \
+             patch("agent.subagents.background._persist_completion"):
             mock_reg.completion_queue = q
             ad._push_completion_event(record, result, "completed")
 
@@ -436,8 +436,8 @@ class TestProducerToFormatterPipeline:
             "api_calls": 1,
         }
 
-        with patch("tools.process_registry.process_registry") as mock_reg, \
-             patch("tools.async_delegation._persist_completion"):
+        with patch("terminal_backends.process_registry.process_registry") as mock_reg, \
+             patch("agent.subagents.background._persist_completion"):
             mock_reg.completion_queue = q
             ad._push_completion_event(record, result, "completed")
 
@@ -480,8 +480,8 @@ class TestProducerToFormatterPipeline:
             "total_duration_seconds": 5.0,
         }
 
-        with patch("tools.process_registry.process_registry") as mock_reg, \
-             patch("tools.async_delegation._persist_completion"):
+        with patch("terminal_backends.process_registry.process_registry") as mock_reg, \
+             patch("agent.subagents.background._persist_completion"):
             mock_reg.completion_queue = q
             ad._push_completion_event(record, result, "completed")
 
@@ -560,8 +560,8 @@ class TestRealReceiptToAsyncFollowUpIntegration:
             "completed_at": 102.0,
         }
 
-        with patch("tools.process_registry.process_registry") as mock_reg, \
-             patch("tools.async_delegation._persist_completion"):
+        with patch("terminal_backends.process_registry.process_registry") as mock_reg, \
+             patch("agent.subagents.background._persist_completion"):
             mock_reg.completion_queue = q
             ad._push_completion_event(record_1, entry_1, "completed")
 
@@ -733,8 +733,8 @@ class TestRealReceiptToAsyncFollowUpIntegration:
         q = queue.Queue()
         with patch("agent.turn_api_call._should_stream", return_value=False), \
                 patch.object(AIAgent, "_interruptible_api_call", inference_child_1), \
-                patch("tools.process_registry.process_registry") as mock_reg, \
-                patch("tools.async_delegation._persist_completion"):
+                patch("terminal_backends.process_registry.process_registry") as mock_reg, \
+                patch("agent.subagents.background._persist_completion"):
             mock_reg.completion_queue = q
             res_handle_raw = registry.get_entry("delegate_task").handler(
                 {"tasks": [{"goal": "Find reference code in background."}], "background": True},

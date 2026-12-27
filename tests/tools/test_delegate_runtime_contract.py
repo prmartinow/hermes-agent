@@ -3,7 +3,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from tools.delegate_tool import _resolve_child_runtime
+from agent.subagents.config import _resolve_child_runtime
 
 
 def resolve(**overrides):

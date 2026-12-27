@@ -32,7 +32,7 @@ from run_agent import AIAgent
 from tests.fixtures.storage_read import conversation
 from tests.fixtures.storage_seed import seed_messages, seed_session
 from tests.tools.test_recovery_database_capture import compact_history
-from tools.delegate_tool import delegate_task
+from agent.subagents.spawn import delegate_task
 from tools.delegate_tool_tasks import _coerce_task_inherit_compacted_history
 from tools.delegation_context import (
     ContextInheritanceError,

@@ -85,7 +85,7 @@ def test_malformed_lease_does_not_mean_inactive(source):
 
 
 def test_other_database_active_worker_with_same_ids_is_not_local(source, tmp_path):
-    from tools.delegate_tool_registry import _active_subagents
+    from agent.subagents.registry import _active_subagents
     parent, _ = source
     other_home = tmp_path / 'other'
     other_home.mkdir()

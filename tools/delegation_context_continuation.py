@@ -127,7 +127,7 @@ def _ensure_worker_inactive(parent_agent: Any, parent_db: Any, parent_sid: str, 
             raise ContextInheritanceError("Could not verify active child sessions; continuation is unavailable.") from exc
 
     # 4b. Registry active subagents scoped by DB/profile
-    from tools.delegate_tool_registry import _active_subagents, _active_subagents_lock
+    from agent.subagents.registry import _active_subagents, _active_subagents_lock
 
     from tools.delegation_context_store import attached_store_key
 

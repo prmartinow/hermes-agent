@@ -747,7 +747,7 @@ def _build_manifest_for_budget(
 ) -> SnapshotManifest:
     """Build a SnapshotManifest checking the rendered transcript against task and window budget."""
     from agent.model_metadata import get_model_context_length
-    from tools.delegate_tool_config import _get_inherit_max_tokens
+    from agent.subagents.config import _get_inherit_max_tokens
 
     child_context_window = get_model_context_length(
         model=child_model or "",
@@ -919,7 +919,7 @@ def build_delegation_context_snapshot(
             parent_agent, continue_from, inherit_compacted_history=inherit_compacted_history
         )
         from agent.model_metadata import get_model_context_length
-        from tools.delegate_tool_config import _get_inherit_max_tokens
+        from agent.subagents.config import _get_inherit_max_tokens
 
         child_context_window = get_model_context_length(
             model=child_model or "",
@@ -950,7 +950,7 @@ def build_delegation_context_snapshot(
 
     if inherit_context_mode == "bounded":
         from agent.model_metadata import get_model_context_length
-        from tools.delegate_tool_config import _get_inherit_max_tokens
+        from agent.subagents.config import _get_inherit_max_tokens
 
         child_context_window = get_model_context_length(
             model=child_model or "",
@@ -1032,7 +1032,7 @@ def build_batch_context_snapshots(
                 )
 
     from agent.model_metadata import get_model_context_length
-    from tools.delegate_tool_config import _get_inherit_max_tokens
+    from agent.subagents.config import _get_inherit_max_tokens
 
     child_context_window = get_model_context_length(
         model=child_model or "",

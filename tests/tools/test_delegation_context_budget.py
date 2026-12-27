@@ -28,8 +28,9 @@ from agent.session_persistence import SessionPersistenceMixin
 from persistence_assembly import Persistence, open_persistence, profile_scope
 from tests.fixtures.storage_seed import seed_session
 from run_agent import AIAgent
-from tools.delegate_tool import DELEGATE_TASK_SCHEMA, delegate_task
-from tools.delegate_tool_config import _get_inherit_max_tokens
+from tools.delegate_task_tool import DELEGATE_TASK_SCHEMA
+from agent.subagents.spawn import delegate_task
+from agent.subagents.config import _get_inherit_max_tokens
 from tools.delegate_tool_tasks import _coerce_task_inherit_context, _coerce_task_inherit_max_tokens
 from tools.delegation_context import (
     BudgetExceededError,
@@ -92,8 +93,8 @@ def budget_test_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     home = tmp_path / "hermes_home"
     home.mkdir(parents=True, exist_ok=True)
     monkeypatch.setenv("HERMES_HOME", str(home))
-    monkeypatch.setattr("tools.delegate_tool._get_max_spawn_depth", lambda: 2)
-    monkeypatch.setattr("tools.delegate_tool_config._get_max_spawn_depth", lambda: 2)
+    monkeypatch.setattr("agent.subagents.spawn._get_max_spawn_depth", lambda: 2)
+    monkeypatch.setattr("agent.subagents.config._get_max_spawn_depth", lambda: 2)
     db = open_persistence(profile_scope(home=home))
     seed_session(db, "parent-sess-budget", "cli")
     agent = RealParentAgent(db, session_id="parent-sess-budget", depth=1)
@@ -211,7 +212,7 @@ class TestImmutabilityAndSiblings:
             {"goal": "Task 1 description with default", "inherit_context": True},
         ]
 
-        with patch("tools.delegate_tool._build_children") as spy_build:
+        with patch("agent.subagents.spawn._build_children") as spy_build:
             handler = registry.get_entry("delegate_task").handler
             res_str = handler({"tasks": tasks}, parent_agent=agent)
 
@@ -263,19 +264,19 @@ class TestImmutabilityAndSiblings:
 
 class TestRealChildPathAndOverride:
     def test_each_destination_window_is_checked_before_constructing_children(self, budget_test_env, monkeypatch):
-        from tools.delegate_tool_routes import TaskRoute
+        from agent.subagents.routes import TaskRoute
 
         agent, _ = budget_test_env
         agent._persist_session([{"role": "user", "content": "Required parent context."}])
         def route(model):
             return TaskRoute(creds={"model": model, "provider": "custom", "base_url": "http://localhost/v1",
                                     "api_key": "synthetic", "api_mode": "chat_completions"}, routing_cfg={})
-        monkeypatch.setattr("tools.delegate_tool._routes_for", lambda *args: ([route("wide"), route("narrow")], None))
+        monkeypatch.setattr("agent.subagents.spawn._routes_for", lambda *args: ([route("wide"), route("narrow")], None))
         monkeypatch.setattr("agent.model_metadata.get_model_context_length",
                             lambda model, **kwargs: 1_000_000 if model == "wide" else 2048)
         tasks = [{"goal": "First delegated task goal", "inherit_context": True, "inherit_max_tokens": 10000},
                  {"goal": "Second delegated task goal", "inherit_context": True}]
-        with patch("tools.delegate_tool._build_children") as build:
+        with patch("agent.subagents.spawn._build_children") as build:
             result = json.loads(registry.get_entry("delegate_task").handler({"tasks": tasks}, parent_agent=agent))
         assert "effective token budget" in result["error"]
         build.assert_not_called()
@@ -425,7 +426,7 @@ class TestPreflightAndCompressionGuard:
         agent._session_messages = [{"role": "user", "content": "Context line."}]
 
         # Simulate preflight rejecting by patching preflight_children_budget to fail
-        with patch("tools.delegate_tool.preflight_children_budget", return_value="Preflight compression error"):
+        with patch("agent.subagents.spawn.preflight_children_budget", return_value="Preflight compression error"):
             handler = registry.get_entry("delegate_task").handler
             res_str = handler({
                 "tasks": [{"goal": "Goal with at least 10 chars", "inherit_context": True}]

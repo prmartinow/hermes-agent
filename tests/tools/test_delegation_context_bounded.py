@@ -19,7 +19,7 @@ import pytest
 from unittest.mock import MagicMock, patch
 
 from run_agent import AIAgent
-from tools.delegate_tool import delegate_task
+from agent.subagents.spawn import delegate_task
 from tools.delegation_context import (
     BudgetExceededError,
     ContextSnapshot,

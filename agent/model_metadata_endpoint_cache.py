@@ -30,7 +30,7 @@ def cached_endpoint_output_limit(model: str, base_url: str, api_key: object = ""
     """Return an exact model's fresh cached output limit, without network or credential minting."""
     from agent.model_metadata import (
         _ENDPOINT_MODEL_CACHE_TTL,
-        _endpoint_memo_key,
+        probe_memo_key,
         _endpoint_model_metadata_cache,
         _endpoint_model_metadata_cache_time,
         _normalize_base_url,
@@ -38,7 +38,7 @@ def cached_endpoint_output_limit(model: str, base_url: str, api_key: object = ""
 
     if not model or not base_url:
         return 0
-    key = _endpoint_memo_key(_normalize_base_url(base_url), api_key)
+    key = probe_memo_key(_normalize_base_url(base_url), api_key)
     if time.time() - _endpoint_model_metadata_cache_time.get(key, 0) >= _ENDPOINT_MODEL_CACHE_TTL:
         return 0
     models = _endpoint_model_metadata_cache.get(key, {})
